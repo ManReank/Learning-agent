@@ -1,0 +1,64 @@
+
+## `.gitignore`
+
+Untuk project ini jangan pakai `.gitignore` Node.js generik saja. Kita belum tahu stack aplikasinya nanti apa, tetapi kita sudah tahu beberapa hal yang **pasti tidak boleh masuk Git**:
+
+```gitignore
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Secrets / credentials
+*.pem
+*.key
+*.crt
+secrets/
+credentials/
+
+# Runtime data
+data/
+*.db
+*.sqlite
+*.sqlite3
+
+# Logs
+*.log
+logs/
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editors
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+env/
+
+# Node.js
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# Build output
+dist/
+build/
+out/
+
+# Docker
+docker-data/
