@@ -1,0 +1,7 @@
+---
+- name: Configure Learning Agent
+  hosts: learning_agent
+  become: true
+
+  roles:
+    - openclaw
