@@ -1,0 +1,5 @@
+---
+- name: Install OpenClaw
+  ansible.builtin.shell:
+    cmd: curl -fsSL --proto '=https' --tlsv1.2 https://openclaw.ai/install.sh | bash -s -- --no-onboard
+    creates: /usr/bin/openclaw
