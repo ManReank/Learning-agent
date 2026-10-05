@@ -1,0 +1,65 @@
+---
+- name: Update apt cache
+  ansible.builtin.apt:
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Upgrade installed packages
+  ansible.builtin.apt:
+    upgrade: safe
+
+- name: Install base packages
+  ansible.builtin.apt:
+    name:
+      - curl
+      - git
+      - unzip
+      - ca-certificates
+      - gnupg
+      - jq
+    state: present
+
+- name: Check existing swap
+  ansible.builtin.command: swapon --show=NAME
+  register: swap_status
+  changed_when: false
+
+- name: Create swap file
+  ansible.builtin.command:
+    cmd: fallocate -l 2G /swapfile
+    creates: /swapfile
+  when: swap_status.stdout == ""
+
+- name: Set swap file permissions
+  ansible.builtin.file:
+    path: /swapfile
+    owner: root
+    group: root
+    mode: "0600"
+  when:
+    - swap_status.stdout == ""
+    - not ansible_check_mode
+
+- name: Format swap file
+  ansible.builtin.command:
+    cmd: mkswap /swapfile
+  when:
+    - swap_status.stdout == ""
+    - not ansible_check_mode
+
+- name: Enable swap
+  ansible.builtin.command:
+    cmd: swapon /swapfile
+  when:
+    - swap_status.stdout == ""
+    - not ansible_check_mode
+
+- name: Persist swap in fstab
+  ansible.builtin.mount:
+    path: none
+    src: /swapfile
+    fstype: swap
+    opts: sw
+    dump: "0"
+    passno: "0"
+    state: present
