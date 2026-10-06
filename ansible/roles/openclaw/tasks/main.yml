@@ -3,3 +3,36 @@
   ansible.builtin.shell:
     cmd: curl -fsSL --proto '=https' --tlsv1.2 https://openclaw.ai/install.sh | bash -s -- --no-onboard
     creates: /usr/bin/openclaw
+
+- name: Enable lingering for ubuntu
+  ansible.builtin.command:
+    cmd: loginctl enable-linger ubuntu
+    creates: /var/lib/systemd/linger/ubuntu
+
+- name: Create OpenClaw systemd user directory
+  ansible.builtin.file:
+    path: /home/ubuntu/.config/systemd/user
+    state: directory
+    owner: ubuntu
+    group: ubuntu
+    mode: "0755"
+
+- name: Configure OpenClaw Gateway service
+  ansible.builtin.template:
+    src: openclaw-gateway.service.j2
+    dest: /home/ubuntu/.config/systemd/user/openclaw-gateway.service
+    owner: ubuntu
+    group: ubuntu
+    mode: "0644"
+  notify: Restart OpenClaw Gateway
+
+- name: Reload systemd user daemon
+  ansible.builtin.systemd:
+    name: openclaw-gateway.service
+    daemon_reload: true
+    enabled: true
+    scope: user
+    state: started
+  become: false
+  environment:
+    XDG_RUNTIME_DIR: /run/user/1000
