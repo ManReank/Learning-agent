@@ -1,9 +1,0 @@
----
-- name: Restart OpenClaw Gateway
-  ansible.builtin.systemd:
-    name: openclaw-gateway.service
-    scope: user
-    state: restarted
-  become: false
-  environment:
-    XDG_RUNTIME_DIR: /run/user/1000

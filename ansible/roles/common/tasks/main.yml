@@ -4,10 +4,6 @@
     update_cache: true
     cache_valid_time: 3600
 
-- name: Upgrade installed packages
-  ansible.builtin.apt:
-    upgrade: safe
-
 - name: Install base packages
   ansible.builtin.apt:
     name:
@@ -17,18 +13,22 @@
       - ca-certificates
       - gnupg
       - jq
+      - xz-utils
     state: present
 
 - name: Check existing swap
-  ansible.builtin.command: swapon --show=NAME
+  ansible.builtin.command:
+    cmd: swapon --show=NAME
   register: swap_status
   changed_when: false
 
 - name: Create swap file
   ansible.builtin.command:
-    cmd: fallocate -l 2G /swapfile
+    cmd: "fallocate -l {{ swap_size }} /swapfile"
     creates: /swapfile
-  when: swap_status.stdout == ""
+  when:
+    - swap_enabled
+    - swap_status.stdout == ""
 
 - name: Set swap file permissions
   ansible.builtin.file:
@@ -37,6 +37,7 @@
     group: root
     mode: "0600"
   when:
+    - swap_enabled
     - swap_status.stdout == ""
     - not ansible_check_mode
 
@@ -44,6 +45,7 @@
   ansible.builtin.command:
     cmd: mkswap /swapfile
   when:
+    - swap_enabled
     - swap_status.stdout == ""
     - not ansible_check_mode
 
@@ -51,6 +53,7 @@
   ansible.builtin.command:
     cmd: swapon /swapfile
   when:
+    - swap_enabled
     - swap_status.stdout == ""
     - not ansible_check_mode
 
@@ -63,3 +66,4 @@
     dump: "0"
     passno: "0"
     state: present
+  when: swap_enabled

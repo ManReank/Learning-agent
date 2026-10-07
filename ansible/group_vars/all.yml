@@ -1,2 +1,8 @@
 ---
 project_name: learning-agent
+
+hermes_user: ubuntu
+hermes_home: /home/ubuntu
+
+swap_enabled: true
+swap_size: 2G

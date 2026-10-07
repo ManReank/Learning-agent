@@ -1,8 +1,8 @@
 ---
-- name: Bootstrap Learning Agent
-  hosts: learning_agent
+- name: Provision Personal AI Infrastructure
+  hosts: agent_server
   become: true
 
   roles:
     - common
-    - openclaw
+    - hermes

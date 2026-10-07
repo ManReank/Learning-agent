@@ -1,38 +1,29 @@
 ---
-- name: Install OpenClaw
+- name: Check Hermes installation
+  ansible.builtin.stat:
+    path: "{{ hermes_home }}/.local/bin/hermes"
+  register: hermes_binary
+
+- name: Install Hermes Agent
   ansible.builtin.shell:
-    cmd: curl -fsSL --proto '=https' --tlsv1.2 https://openclaw.ai/install.sh | bash -s -- --no-onboard
-    creates: /usr/bin/openclaw
-
-- name: Enable lingering for ubuntu
-  ansible.builtin.command:
-    cmd: loginctl enable-linger ubuntu
-    creates: /var/lib/systemd/linger/ubuntu
-
-- name: Create OpenClaw systemd user directory
-  ansible.builtin.file:
-    path: /home/ubuntu/.config/systemd/user
-    state: directory
-    owner: ubuntu
-    group: ubuntu
-    mode: "0755"
-
-- name: Configure OpenClaw Gateway service
-  ansible.builtin.template:
-    src: openclaw-gateway.service.j2
-    dest: /home/ubuntu/.config/systemd/user/openclaw-gateway.service
-    owner: ubuntu
-    group: ubuntu
-    mode: "0644"
-  notify: Restart OpenClaw Gateway
-
-- name: Reload systemd user daemon
-  ansible.builtin.systemd:
-    name: openclaw-gateway.service
-    daemon_reload: true
-    enabled: true
-    scope: user
-    state: started
-  become: false
+    cmd: |
+      curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash -s -- --skip-browser --non-interactive
+  become: true
+  become_user: "{{ hermes_user }}"
   environment:
-    XDG_RUNTIME_DIR: /run/user/1000
+    HOME: "{{ hermes_home }}"
+  when: not hermes_binary.stat.exists
+
+- name: Verify Hermes installation
+  ansible.builtin.command:
+    cmd: "{{ hermes_home }}/.local/bin/hermes --version"
+  become: true
+  become_user: "{{ hermes_user }}"
+  environment:
+    HOME: "{{ hermes_home }}"
+  register: hermes_version
+  changed_when: false
+
+- name: Display Hermes version
+  ansible.builtin.debug:
+    msg: "{{ hermes_version.stdout }}"
