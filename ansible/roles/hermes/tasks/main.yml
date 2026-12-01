@@ -27,3 +27,54 @@
 - name: Display Hermes version
   ansible.builtin.debug:
     msg: "{{ hermes_version.stdout }}"
+    
+- name: Create Hermes configuration directory
+  ansible.builtin.file:
+    path: /etc/hermes
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Install Hermes environment file
+  ansible.builtin.template:
+    src: hermes.env.j2
+    dest: /etc/hermes/hermes.env
+    owner: root
+    group: root
+    mode: "0600"
+  notify:
+    - Restart Hermes
+    - Restart Hermes Gateway
+    
+- name: Install Hermes systemd service
+  ansible.builtin.template:
+    src: hermes.service.j2
+    dest: /etc/systemd/system/hermes.service
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart Hermes
+
+- name: Install Hermes gateway systemd service
+  ansible.builtin.template:
+    src: hermes-gateway.service.j2
+    dest: /etc/systemd/system/hermes-gateway.service
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart Hermes Gateway
+
+- name: Enable Hermes gateway service
+  ansible.builtin.systemd_service:
+    name: hermes-gateway
+    enabled: true
+    state: started
+    daemon_reload: true
+
+- name: Enable Hermes service
+  ansible.builtin.systemd_service:
+    name: hermes
+    enabled: true
+    state: started
+    daemon_reload: true

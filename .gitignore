@@ -19,3 +19,8 @@ openclaw/secrets/
 .DS_Store
 .vscode/
 .idea/
+
+# Ansible
+*.retry
+vault_password_file
+ansible/group_vars/**/vault.yml

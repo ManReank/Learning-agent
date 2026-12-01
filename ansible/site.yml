@@ -3,6 +3,9 @@
   hosts: agent_server
   become: true
 
+  vars_files:
+    - group_vars/agent_server/vault.yml
+
   roles:
     - common
     - hermes

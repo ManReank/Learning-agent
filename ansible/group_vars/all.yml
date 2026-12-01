@@ -6,3 +6,8 @@ hermes_home: /home/ubuntu
 
 swap_enabled: true
 swap_size: 2G
+
+hermes_bind_interface: tailscale0
+hermes_port: 9119
+
+telegram_allowed_users: "1375312702"
