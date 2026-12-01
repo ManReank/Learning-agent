@@ -2,25 +2,20 @@
 .env
 .env.*
 !.env.example
+**/vault.yml
+vault_password_file
+
+# Local inventory
+ansible/inventory/production.ini
 
 # Ansible
 *.retry
-vault_password_file
 
 # Runtime data
 data/*
 !data/.gitkeep
 
-# OpenClaw local state
-openclaw/state/
-openclaw/secrets/
-
 # OS / editor
 .DS_Store
 .vscode/
 .idea/
-
-# Ansible
-*.retry
-vault_password_file
-ansible/group_vars/**/vault.yml
