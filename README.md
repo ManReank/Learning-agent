@@ -219,6 +219,3 @@ Hal-hal berikut berada di luar cakupan playbook:
 
 Komponen tersebut harus disiapkan secara terpisah sebelum atau selama konfigurasi layanan yang membutuhkannya.
 
-## License
-
-Tambahkan informasi lisensi repository di bagian ini apabila proyek telah menetapkan lisensi.
